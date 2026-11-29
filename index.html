@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RG Studio</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RG Studio">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<style>
+/* Layout: Apple-style dark product page. 3D logo hero, option cards per section, total panel; sticky total bar on phones. Single dark look by design (black / white / red brand). */
+:root {
+  --bg: #000000;
+  --surface: #121214;
+  --surface-2: #1c1c1f;
+  --line: #2a2a2e;
+  --fg: #f5f5f7;
+  --muted: #8e8e93;
+  --red: #ff2b3a;
+  --red-deep: #b5000f;
+  --red-soft: rgba(255, 43, 58, .14);
+  --tip-fg: #ffd2d5;
+  --font-display: -apple-system, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-body: -apple-system, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-script: "Grenze Gotisch", "Times New Roman", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: rgba(0,0,0,.72);
+}
+.gutter {
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.container { max-width: 1000px; margin: 0 auto; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 6px; }
+
+/* Nav */
+nav.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: rgba(0,0,0,.72);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+nav.top .container { display: flex; align-items: center; justify-content: space-between; height: 48px; }
+.navbrand { display: flex; align-items: center; gap: 8px; color: var(--fg); text-decoration: none; }
+.navbrand svg { width: 26px; height: 26px; color: var(--fg); }
+.navbrand span { font-family: var(--font-script); font-size: 20px; color: var(--red); line-height: 1; }
+.navlinks { display: flex; gap: 20px; font-size: 13px; }
+.navlinks a { color: var(--muted); text-decoration: none; }
+.navlinks a:hover { color: var(--fg); }
+
+/* Hero */
+.hero { text-align: center; padding-block: 28px 8px; overflow: hidden; position: relative; }
+.hero::after {
+  content: ""; position: absolute; left: 50%; top: 42%; width: 620px; height: 420px; max-width: 120%;
+  transform: translate(-50%, -50%); pointer-events: none; z-index: -1;
+  background: radial-gradient(closest-side, rgba(255,43,58,.32), rgba(255,43,58,0));
+  filter: blur(10px);
+}
+.stage {
+  width: min(74vw, 380px); aspect-ratio: 600 / 585; max-width: 100%;
+  margin: 0 auto; perspective: 900px; touch-action: pan-y; cursor: grab; user-select: none;
+}
+.logo3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.logo3d .layer { position: absolute; inset: 0; }
+.logo3d .layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.logo3d .front svg { color: #ffffff; filter: drop-shadow(0 0 18px rgba(255,43,58,.35)); }
+.logo3d .studio { fill: var(--red); font-family: var(--font-script); font-weight: 700; }
+
+.hero h1 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(36px, 7.5vw, 64px); line-height: 1.04; letter-spacing: -.025em;
+  margin: 20px auto 0; max-width: 14ch; text-wrap: balance;
+}
+.hero h1 em { font-style: normal; color: var(--red); }
+.hero p.sub { color: var(--muted); font-size: clamp(17px, 2.4vw, 21px); margin: 14px auto 0; max-width: 34ch; text-wrap: balance; }
+.hero .cta { margin-top: 22px; display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 22px; border-radius: 999px;
+  font: 600 16px var(--font-body); text-decoration: none; cursor: pointer; border: 0;
+  background: var(--red); color: #fff; transition: transform .2s, background .2s;
+}
+.pill:hover { background: #ff4452; }
+.pill:active { transform: scale(.97); }
+.pill.ghost { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+.pill.ghost:hover { background: var(--red-soft); }
+
+/* Sections */
+section.block { padding-block: 56px 8px; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
+section.block h2 {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 44px);
+  letter-spacing: -.02em; line-height: 1.08; margin: 0; text-wrap: balance;
+}
+section.block .intro { color: var(--muted); margin: 10px 0 24px; max-width: 52ch; font-size: 17px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; perspective: 1200px; }
+.card {
+  background: linear-gradient(160deg, var(--surface-2), var(--surface) 60%);
+  border: 1px solid var(--line); border-radius: 22px; padding: 22px;
+  display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgba(255,43,58,.16), transparent 60%);
+}
+.card:hover::before, .card.active::before { opacity: 1; }
+.card.active { border-color: rgba(255,43,58,.55); box-shadow: 0 20px 60px -30px rgba(255,43,58,.6); }
+.card .icon { width: 44px; height: 44px; color: var(--red); }
+.card .name { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.card .price { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.card .price small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.card .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: auto; }
+.card .line { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
+.card.active .line { color: var(--fg); }
+.badge { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--red); background: var(--red-soft); padding: 3px 10px; border-radius: 999px; }
+
+.stepper { display: inline-flex; align-items: center; background: #000; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.stepper button {
+  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--surface-2); color: var(--fg); font-size: 20px; line-height: 1; font-weight: 500;
+  transition: background .2s, transform .15s;
+}
+.stepper button:hover:not(:disabled) { background: var(--red); }
+.stepper button:active:not(:disabled) { transform: scale(.9); }
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper input {
+  width: 52px; height: 36px; border: 0; background: transparent; color: var(--fg); text-align: center;
+  font: 600 17px var(--font-body); font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper .unit { font-size: 13px; color: var(--muted); padding-right: 6px; }
+
+.tip {
+  margin-top: 16px; padding: 14px 18px; border-radius: 16px; font-size: 15px;
+  background: var(--red-soft); color: var(--tip-fg); border: 1px solid rgba(255,43,58,.35);
+}
+.note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+.field { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.field label { font-size: 15px; color: var(--muted); }
+.field input {
+  height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); font: 17px var(--font-body);
+}
+.field input::placeholder { color: #5d5d63; }
+
+/* Summary */
+.summary {
+  margin-top: 8px; border-radius: 28px; padding: clamp(22px, 4vw, 40px);
+  background: radial-gradient(120% 80% at 100% 0%, rgba(255,43,58,.22), transparent 55%), var(--surface);
+  border: 1px solid var(--line);
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px;
+}
+@media (max-width: 760px) { .summary { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.summary .totalbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.summary .label { color: var(--muted); font-size: 15px; }
+.summary .total {
+  font-family: var(--font-display); font-weight: 800; letter-spacing: -.035em; line-height: 1;
+  font-size: clamp(48px, 10vw, 84px); font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff 30%, #ffb3b9); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.summary .vat { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.summary .subs { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 14px; }
+.summary .subs div { display: flex; flex-direction: column; }
+.summary .subs b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.summary .subs span { color: var(--muted); font-size: 13px; }
+.lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; }
+.lines li { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.lines li:last-child { border-bottom: 0; }
+.lines li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.lines li.empty { color: var(--muted); }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.status { color: var(--red); font-size: 14px; min-height: 1.3em; margin: 10px 0 0; }
+textarea.fallback {
+  width: 100%; min-height: 150px; margin-top: 10px; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: #000; color: var(--fg); font: 13px ui-monospace, Menlo, monospace;
+}
+.example-flag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--tip-fg); background: var(--red-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+
+footer { padding-block: 48px 120px; color: var(--muted); font-size: 13px; text-align: center; }
+footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22px; display: block; margin-bottom: 4px; }
+
+/* Sticky total bar on phones */
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-top: 10px;
+  background: rgba(18,18,20,.82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid rgba(255,255,255,.08);
+  display: none;
+}
+.bar .container { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bar .t { display: flex; flex-direction: column; line-height: 1.15; }
+.bar .t span { font-size: 12px; color: var(--muted); }
+.bar .t b { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.bar .pill { height: 40px; padding: 0 18px; font-size: 15px; }
+@media (max-width: 760px) { .bar { display: block; } }
+
+/* Load-in (time-based, ends fully visible) */
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+  .rise.d1 { animation-delay: .08s; } .rise.d2 { animation-delay: .16s; } .rise.d3 { animation-delay: .24s; }
+  @keyframes rise { from { opacity: .001; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .bump { animation: bump .35s ease; }
+  @keyframes bump { 40% { transform: scale(1.03); } }
+}
+</style>
+
+<!-- RG logo, redrawn as vector from the supplied artwork. -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="rg" viewBox="480 225 600 585">
+      <path fill="currentColor" fill-rule="evenodd" d="M488 233 L582 233 L584 262 L630 242 L698 325 L688 447 L642 478 L712 676 L740 684 L830 728 L760 719 L662 702 L668 688 L592 478 L590 570 L568 535 L572 680 L552 655 L545 800 L497 550 L517 556 L492 432 L517 440 Z M585 282 L626 271 L631 425 L612 447 L590 440 Z"/>
+      <path fill="currentColor" d="M720 345 L880 265 L950 355 L868 425 L880 385 L860 308 L800 345 L797 600 L836 645 L890 622 L890 522 L822 515 L880 482 L962 475 L966 600 L925 648 L850 678 L795 662 L722 590 Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<nav class="top gutter" aria-label="Hlavní">
+  <div class="container">
+    <a class="navbrand" href="#top" aria-label="RG Studio"><svg aria-hidden="true"><use href="#rg"></use></svg><span>Studio</span></a>
+    <div class="navlinks"><a href="#natoceni">Natáčení</a><a href="#strih">Střih</a><a href="#souhrn">Cena</a></div>
+  </div>
+</nav>
+
+<header class="hero gutter" id="top">
+  <div class="stage rise" id="stage" aria-label="Logo RG Studio" role="img">
+    <div class="logo3d" id="logo3d"></div>
+  </div>
+  <h1 class="rise d1">Cena tvého videa. <em>Hned.</em></h1>
+  <p class="sub rise d2">Vyber natáčení a střih. Kalkulačka spočítá cenu přesně podle ceníku RG Studio.</p>
+  <div class="cta rise d3"><a class="pill" href="#natoceni">Spočítat cenu</a><a class="pill ghost" href="#souhrn">Zobrazit souhrn</a></div>
+</header>
+
+<main class="gutter">
+  <div class="container">
+    <section class="block" id="natoceni" aria-labelledby="h-shoot">
+      <p class="eyebrow">Natáčení</p>
+      <h2 id="h-shoot">Ze vzduchu, ze země, nebo obojí.</h2>
+      <p class="intro">Hodiny zadáváš po půlhodinách. Sazby můžeš na jedné zakázce kombinovat.</p>
+      <div class="cards" id="shoot-cards"></div>
+      <div class="tip" id="combo-tip" hidden></div>
+    </section>
+
+    <section class="block" id="strih" aria-labelledby="h-edit">
+      <p class="eyebrow">Střih</p>
+      <h2 id="h-edit">Hotové video, připravené ke zveřejnění.</h2>
+      <p class="intro">Cena je za každé hotové video. Rozhoduje jeho finální délka.</p>
+      <div class="cards" id="edit-cards"></div>
+      <p class="note">Video dlouhé přesně 60 sekund patří do sazby „do 60 s včetně“.</p>
+    </section>
+
+    <section class="block" id="souhrn" aria-labelledby="h-sum">
+      <p class="eyebrow">Souhrn</p>
+      <h2 id="h-sum">Tvoje cena.</h2>
+      <p class="intro">Souhrn zkopíruješ jedním klepnutím do zprávy nebo nabídky.</p>
+      <div class="field" style="margin-bottom:20px">
+        <label for="job">Zakázka nebo klient (nepovinné)</label>
+        <input id="job" type="text" placeholder="např. Reklama pro penzion Lipno" autocomplete="off">
+      </div>
+      <div class="summary" aria-live="polite">
+        <div class="totalbox">
+          <span class="example-flag" id="example-flag">Ukázková zakázka – uprav podle sebe</span>
+          <span class="label">Celkem</span>
+          <span class="total" id="total">0 Kč</span>
+          <p class="vat">Částky podle ceníku. Ceník neuvádí, zda jsou s DPH.</p>
+          <div class="subs">
+            <div><b id="sub-shoot">0 Kč</b><span>Natáčení</span></div>
+            <div><b id="sub-edit">0 Kč</b><span>Střih</span></div>
+          </div>
+          <div class="actions">
+            <button class="pill" id="copy" type="button">Kopírovat souhrn</button>
+            <button class="pill ghost" id="reset" type="button">Vynulovat</button>
+          </div>
+          <p class="status" id="status"></p>
+          <textarea class="fallback" id="fallback" readonly hidden aria-label="Text souhrnu ke zkopírování"></textarea>
+        </div>
+        <ul class="lines" id="lines"></ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="gutter"><span class="mark">RG Studio</span>Natáčení dronem a kamerou · střih videa</footer>
+
+<div class="bar gutter" aria-hidden="false">
+  <div class="container">
+    <div class="t"><span>Celkem</span><b id="bar-total">0 Kč</b></div>
+    <a class="pill" href="#souhrn">Souhrn</a>
+  </div>
+</div>
+
+<script>
+// Ceník RG Studio (zdroj: ceník dodaný uživatelem, 29. 11. 2026). Ceny v Kč.
+const PRICE_LIST = {
+  shoot: [
+    { id: "drone",  name: "Natáčení dronem",         rate: 2000, unit: "h", icon: "drone" },
+    { id: "camera", name: "Natáčení kamerou",        rate: 2000, unit: "h", icon: "camera" },
+    { id: "both",   name: "Dron i kamera dohromady", rate: 3500, unit: "h", icon: "both", badge: "Výhodnější než zvlášť" },
+  ],
+  edit: [
+    { id: "short", name: "Střih videa do 60 s včetně", rate: 2500, unit: "ks", icon: "short" },
+    { id: "long",  name: "Střih videa nad 60 s",       rate: 3500, unit: "ks", icon: "long" },
+  ],
+};
+const HOUR_STEP = 0.5;
+const MAX_QTY = 999;
+const EXAMPLE = { drone: 0, camera: 0, both: 2, short: 1, long: 1 };
+
+// Pure calculation: quantities -> line items and totals.
+function calculate(qty) {
+  const lines = [];
+  let shoot = 0, edit = 0;
+  for (const group of ["shoot", "edit"]) {
+    for (const item of PRICE_LIST[group]) {
+      const q = Number(qty[item.id]) || 0;
+      if (q <= 0) continue;
+      const amount = Math.round(q * item.rate);
+      lines.push({ ...item, qty: q, amount, group });
+      if (group === "shoot") shoot += amount; else edit += amount;
+    }
+  }
+  return { lines, shoot, edit, total: shoot + edit };
+}
+
+const czk = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 });
+const num = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 });
+const fmt = (v) => czk.format(v) + " Kč";
+const fmtQty = (q, unit) => num.format(q) + " " + unit;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function normalize(value, step) {
+  let v = parseFloat(String(value).replace(",", "."));
+  if (!Number.isFinite(v) || v < 0) v = 0;
+  v = Math.round(v / step) * step;
+  return Math.min(v, MAX_QTY);
+}
+
+const ICONS = {
+  drone: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="18" y="20" width="12" height="8" rx="3"/><path d="M18 22 10 14M30 22l8-8M18 26l-8 8M30 26l8 8"/><path d="M4 12h12M32 12h12M4 36h12M32 36h12"/><circle cx="24" cy="31" r="1.5" fill="currentColor"/></svg>',
+  camera: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="15" width="28" height="20" rx="4"/><path d="m33 21 10-6v18l-10-6z"/><circle cx="14" cy="25" r="3"/></svg>',
+  both: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="6" width="10" height="6" rx="2"/><path d="M17 8h-9M27 8h9M5 8h3M36 8h3"/><rect x="6" y="24" width="24" height="16" rx="3"/><path d="m30 29 10-5v16l-10-5z"/></svg>',
+  short: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="13" y="5" width="22" height="38" rx="5"/><path d="m21 18 9 6-9 6z" fill="currentColor"/></svg>',
+  long: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="40" height="26" rx="5"/><path d="m21 18 9 6-9 6z" fill="currentColor"/></svg>',
+};
+
+const state = { ...EXAMPLE };
+let isExample = true;
+
+function buildCards(group, containerId, step) {
+  const box = document.getElementById(containerId);
+  for (const item of PRICE_LIST[group]) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.id = "card-" + item.id;
+    const per = item.unit === "h" ? "/ hod" : "/ video";
+    card.innerHTML = `
+      ${item.badge ? `<span class="badge">${item.badge}</span>` : ""}
+      <div class="icon">${ICONS[item.icon]}</div>
+      <div class="name">${item.name}</div>
+      <div class="price">${fmt(item.rate)} <small>${per}</small></div>
+      <div class="foot">
+        <div class="stepper">
+          <button type="button" data-d="-1" aria-label="Ubrat: ${item.name}">−</button>
+          <input id="q-${item.id}" inputmode="decimal" aria-label="${item.name} – ${item.unit === "h" ? "počet hodin" : "počet videí"}">
+          <span class="unit">${item.unit}</span>
+          <button type="button" data-d="1" aria-label="Přidat: ${item.name}">+</button>
+        </div>
+        <span class="line" id="s-${item.id}"></span>
+      </div>`;
+    const input = card.querySelector("input");
+    card.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      set(item.id, normalize(state[item.id] + Number(b.dataset.d) * step, step));
+    }));
+    input.addEventListener("change", () => set(item.id, normalize(input.value, step)));
+    input.addEventListener("focus", () => input.select());
+    addTilt(card);
+    box.appendChild(card);
+  }
+}
+
+// Subtle 3D tilt that follows a mouse pointer; touch only moves the glow.
+function addTilt(el) {
+  if (reduceMotion) return;
+  el.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", px * 100 + "%");
+    el.style.setProperty("--my", py * 100 + "%");
+    if (e.pointerType === "mouse") {
+      el.style.transform = `rotateX(${(0.5 - py) * 8}deg) rotateY(${(px - 0.5) * 10}deg) translateZ(6px)`;
+    }
+  });
+  el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+}
+
+function set(id, value) {
+  state[id] = value;
+  isExample = false;
+  render(true);
+}
+
+function summaryText(r) {
+  const job = document.getElementById("job").value.trim();
+  const out = ["RG Studio – cenová kalkulace" + (job ? ": " + job : ""), ""];
+  if (!r.lines.length) out.push("(žádné položky)");
+  for (const l of r.lines) out.push(`${l.name}: ${fmtQty(l.qty, l.unit)} × ${fmt(l.rate)} = ${fmt(l.amount)}`);
+  out.push("", `Natáčení celkem: ${fmt(r.shoot)}`, `Střih celkem: ${fmt(r.edit)}`, `CELKEM: ${fmt(r.total)}`);
+  return out.join("\n");
+}
+
+// Count-up animation for the big total.
+let shownTotal = 0, rafId = 0;
+function animateTotal(target) {
+  const el = document.getElementById("total");
+  const bar = document.getElementById("bar-total");
+  cancelAnimationFrame(rafId);
+  if (reduceMotion) { shownTotal = target; el.textContent = bar.textContent = fmt(target); return; }
+  const from = shownTotal, start = performance.now(), dur = 450;
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / dur);
+    const v = Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3)));
+    el.textContent = bar.textContent = fmt(v);
+    shownTotal = v;
+    if (t < 1) rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+
+function render(changed) {
+  const r = calculate(state);
+  for (const group of ["shoot", "edit"]) {
+    for (const item of PRICE_LIST[group]) {
+      const input = document.getElementById("q-" + item.id);
+      if (document.activeElement !== input) input.value = num.format(state[item.id]);
+      const amount = Math.round(state[item.id] * item.rate);
+      document.getElementById("s-" + item.id).textContent = amount ? fmt(amount) : "—";
+      document.getElementById("card-" + item.id).classList.toggle("active", amount > 0);
+      input.closest(".stepper").querySelector('[data-d="-1"]').disabled = state[item.id] <= 0;
+    }
+  }
+
+  const list = document.getElementById("lines");
+  list.innerHTML = "";
+  if (!r.lines.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Zatím žádné položky. Přidej hodiny natáčení nebo videa.";
+    list.appendChild(li);
+  }
+  for (const l of r.lines) {
+    const li = document.createElement("li");
+    const a = document.createElement("span");
+    a.textContent = `${l.name} · ${fmtQty(l.qty, l.unit)}`;
+    const b = document.createElement("span");
+    b.textContent = fmt(l.amount);
+    li.append(a, b);
+    list.appendChild(li);
+  }
+  document.getElementById("sub-shoot").textContent = fmt(r.shoot);
+  document.getElementById("sub-edit").textContent = fmt(r.edit);
+  document.getElementById("example-flag").hidden = !isExample;
+  if (changed) {
+    animateTotal(r.total);
+    const t = document.getElementById("total");
+    t.classList.remove("bump"); void t.offsetWidth; t.classList.add("bump");
+  } else {
+    shownTotal = r.total;
+    document.getElementById("total").textContent = document.getElementById("bar-total").textContent = fmt(r.total);
+  }
+
+  const tip = document.getElementById("combo-tip");
+  const overlap = Math.min(state.drone, state.camera);
+  if (overlap > 0) {
+    const saving = Math.round(overlap * (2000 + 2000 - 3500));
+    tip.hidden = false;
+    tip.textContent = `Točí dron a kamera současně? Sazba „Dron i kamera dohromady“ vyjde levněji: u ${fmtQty(overlap, "h")} ušetří klient ${fmt(saving)}.`;
+  } else {
+    tip.hidden = true;
+  }
+  document.getElementById("fallback").hidden = true;
+}
+
+// 3D logo: white face over stacked red layers that form the extrusion.
+function buildLogo() {
+  const host = document.getElementById("logo3d");
+  const DEPTH = 16;
+  let html = "";
+  for (let i = DEPTH; i >= 1; i--) {
+    const k = i / DEPTH;
+    const c = `rgb(${Math.round(200 - 150 * k)}, ${Math.round(10 - 8 * k)}, ${Math.round(24 - 18 * k)})`;
+    html += `<div class="layer" style="transform:translateZ(${-i * 1.6}px);color:${c}"><svg aria-hidden="true"><use href="#rg"></use></svg></div>`;
+  }
+  html += `<div class="layer front"><svg viewBox="0 0 600 585" aria-hidden="true"><use href="#rg"></use><text class="studio" x="428" y="237" font-size="78" transform="rotate(-6 428 237)">Studio</text></svg></div>`;
+  host.innerHTML = html;
+
+  const stage = document.getElementById("stage");
+  let rx = -8, ry = 0, tx = -8, ty = 0, dragging = false, lastX = 0, lastY = 0, idle = true, t0 = performance.now();
+  const apply = () => { host.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; };
+  if (reduceMotion) { host.style.transform = "rotateX(-6deg) rotateY(-14deg)"; return; }
+  stage.addEventListener("pointerdown", (e) => { dragging = true; idle = false; lastX = e.clientX; lastY = e.clientY; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; });
+  stage.addEventListener("pointermove", (e) => {
+    if (dragging) {
+      ty += (e.clientX - lastX) * 0.5; tx -= (e.clientY - lastY) * 0.3;
+      tx = Math.max(-35, Math.min(35, tx));
+      lastX = e.clientX; lastY = e.clientY;
+    } else if (e.pointerType === "mouse") {
+      const r = stage.getBoundingClientRect();
+      idle = false;
+      ty = ((e.clientX - r.left) / r.width - 0.5) * 50;
+      tx = -((e.clientY - r.top) / r.height - 0.5) * 30;
+    }
+  });
+  const release = () => { dragging = false; stage.style.cursor = ""; setTimeout(() => { if (!dragging) { idle = true; t0 = performance.now(); } }, 1500); };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !dragging) release(); });
+  const loop = (now) => {
+    if (idle) {
+      const t = (now - t0) / 1000;
+      ty = Math.sin(t * 0.7) * 24;
+      tx = -8 + Math.sin(t * 0.9) * 5;
+    }
+    rx += (tx - rx) * 0.08; ry += (ty - ry) * 0.08;
+    apply();
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+buildLogo();
+buildCards("shoot", "shoot-cards", HOUR_STEP);
+buildCards("edit", "edit-cards", 1);
+document.getElementById("job").addEventListener("input", () => { isExample = false; document.getElementById("example-flag").hidden = true; });
+
+document.getElementById("reset").addEventListener("click", () => {
+  for (const k of Object.keys(state)) state[k] = 0;
+  document.getElementById("job").value = "";
+  isExample = false;
+  render(true);
+  document.getElementById("status").textContent = "Vynulováno.";
+});
+
+document.getElementById("copy").addEventListener("click", () => {
+  const text = summaryText(calculate(state));
+  const status = document.getElementById("status");
+  const fb = document.getElementById("fallback");
+  const showFallback = () => {
+    fb.value = text; fb.hidden = false; fb.focus(); fb.select();
+    status.textContent = "Automatické kopírování tu nejde. Text je označený, zkopíruj ho ručně.";
+  };
+  try {
+    navigator.clipboard.writeText(text).then(() => { status.textContent = "Souhrn zkopírován."; }, showFallback);
+  } catch (e) { showFallback(); }
+});
+
+render(false);
+</script>
+
+</body>
+</html>
