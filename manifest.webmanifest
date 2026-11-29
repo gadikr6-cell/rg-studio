@@ -1,14 +1,15 @@
 {
   "name": "RG Studio – kalkulačka",
   "short_name": "RG Studio",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/rg-studio/",
+  "scope": "/rg-studio/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
   "lang": "cs",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/rg-studio/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "/rg-studio/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/rg-studio/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
