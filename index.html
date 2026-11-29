@@ -15,22 +15,25 @@
 <style>html,body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&family=Share+Tech+Mono&family=Grenze+Gotisch:wght@500;700&display=swap">
 <style>
-/* Layout: Apple-style dark product page. 3D logo hero, option cards per section, total panel; sticky total bar on phones. Single dark look by design (black / white / red brand). */
+/* Layout: cyberpunk night city on a fixed canvas behind everything; Apple-style content column on top (3D logo hero, glass HUD cards, total panel, contacts); sticky total bar on phones. Single dark look by design (black / white / red brand, cyan only for glitch accents). */
 :root {
   --bg: #000000;
-  --surface: #121214;
-  --surface-2: #1c1c1f;
-  --line: #2a2a2e;
+  --glass: rgba(12, 8, 12, .62);
+  --glass-2: rgba(28, 14, 20, .72);
+  --line: rgba(255, 43, 58, .22);
+  --line-strong: rgba(255, 43, 58, .6);
   --fg: #f5f5f7;
-  --muted: #8e8e93;
+  --muted: #9a98a0;
   --red: #ff2b3a;
-  --red-deep: #b5000f;
   --red-soft: rgba(255, 43, 58, .14);
+  --cyan: #19e6ff;
   --tip-fg: #ffd2d5;
   --font-display: -apple-system, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-body: -apple-system, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-hud: "Orbitron", "Eurostile", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace;
   --font-script: "Grenze Gotisch", "Times New Roman", serif;
   color-scheme: dark;
 }
@@ -48,38 +51,50 @@ body {
 }
 body::before {
   content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
-  z-index: 30; background: rgba(0,0,0,.72);
+  z-index: 30; background: rgba(0,0,0,.8);
 }
+/* CRT scanlines + vignette over the whole scene */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.55));
+  mix-blend-mode: overlay;
+}
+#city { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; background: #000; }
+
 .gutter {
   padding-left: max(20px, env(safe-area-inset-left, 0px));
   padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
 .container { max-width: 1000px; margin: 0 auto; }
-:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
 /* Nav */
 nav.top {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
-  background: rgba(0,0,0,.72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: rgba(0,0,0,.6);
+  -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
+  border-bottom: 1px solid var(--line);
 }
 nav.top .container { display: flex; align-items: center; justify-content: space-between; height: 48px; }
 .navbrand { display: flex; align-items: center; gap: 8px; color: var(--fg); text-decoration: none; }
 .navbrand svg { width: 26px; height: 26px; color: var(--fg); }
-.navbrand span { font-family: var(--font-script); font-size: 20px; color: var(--red); line-height: 1; }
-.navlinks { display: flex; gap: 20px; font-size: 13px; }
+.navbrand span { font-family: var(--font-script); font-size: 20px; color: var(--fg); line-height: 1; }
+.navlinks { display: flex; gap: 18px; font: 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
 .navlinks a { color: var(--muted); text-decoration: none; }
-.navlinks a:hover { color: var(--fg); }
+.navlinks a:hover { color: var(--red); }
+@media (max-width: 420px) { .navlinks a.opt { display: none; } }
 
 /* Hero */
 .hero { text-align: center; padding-block: 28px 8px; overflow: hidden; position: relative; }
-.hero::after {
-  content: ""; position: absolute; left: 50%; top: 42%; width: 620px; height: 420px; max-width: 120%;
-  transform: translate(-50%, -50%); pointer-events: none; z-index: -1;
-  background: radial-gradient(closest-side, rgba(255,43,58,.32), rgba(255,43,58,0));
-  filter: blur(10px);
+.hud-line {
+  display: inline-flex; gap: 10px; align-items: center; margin-bottom: 8px;
+  font: 11px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--red);
 }
+.hud-line i { width: 6px; height: 6px; background: var(--red); border-radius: 50%; box-shadow: 0 0 10px var(--red); }
+@media (prefers-reduced-motion: no-preference) { .hud-line i { animation: blink 1.4s steps(2) infinite; } }
+@keyframes blink { 50% { opacity: .2; } }
 .stage {
   width: min(74vw, 380px); aspect-ratio: 600 / 585; max-width: 100%;
   margin: 0 auto; perspective: 900px; touch-action: pan-y; cursor: grab; user-select: none;
@@ -87,138 +102,171 @@ nav.top .container { display: flex; align-items: center; justify-content: space-
 .logo3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
 .logo3d .layer { position: absolute; inset: 0; }
 .logo3d .layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.logo3d .front svg { color: #ffffff; filter: drop-shadow(0 0 18px rgba(255,43,58,.35)); }
-.logo3d .studio { fill: var(--red); font-family: var(--font-script); font-weight: 700; }
+.logo3d .front svg { color: #ffffff; filter: drop-shadow(0 0 14px rgba(255,43,58,.55)) drop-shadow(0 0 40px rgba(255,43,58,.25)); }
+.logo3d .studio { fill: #ffffff; stroke: rgba(255,43,58,.55); stroke-width: 1; font-family: var(--font-script); font-weight: 700; }
+.logo3d .front.glitch svg {
+  filter: drop-shadow(-4px 0 0 rgba(25,230,255,.85)) drop-shadow(4px 0 0 rgba(255,43,58,.95));
+  clip-path: polygon(0 0,100% 0,100% 38%,0 38%,0 44%,100% 44%,100% 100%,0 100%);
+  transform: translateX(3px);
+}
 
 .hero h1 {
   font-family: var(--font-display); font-weight: 700;
   font-size: clamp(36px, 7.5vw, 64px); line-height: 1.04; letter-spacing: -.025em;
-  margin: 20px auto 0; max-width: 14ch; text-wrap: balance;
+  margin: 18px auto 0; max-width: 14ch; text-wrap: balance;
+  text-shadow: 0 0 30px rgba(0,0,0,.8);
 }
-.hero h1 em { font-style: normal; color: var(--red); }
-.hero p.sub { color: var(--muted); font-size: clamp(17px, 2.4vw, 21px); margin: 14px auto 0; max-width: 34ch; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--red); text-shadow: 0 0 24px rgba(255,43,58,.6); }
+.hero p.sub { color: #c9c7cf; font-size: clamp(17px, 2.4vw, 21px); margin: 14px auto 0; max-width: 34ch; text-wrap: balance; text-shadow: 0 0 20px #000; }
 .hero .cta { margin-top: 22px; display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 22px; border-radius: 999px;
-  font: 600 16px var(--font-body); text-decoration: none; cursor: pointer; border: 0;
-  background: var(--red); color: #fff; transition: transform .2s, background .2s;
+
+.btn {
+  --cut: 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 22px;
+  font: 700 13px var(--font-hud); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  border: 0; background: var(--red); color: #fff;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  transition: filter .2s, transform .15s;
 }
-.pill:hover { background: #ff4452; }
-.pill:active { transform: scale(.97); }
-.pill.ghost { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
-.pill.ghost:hover { background: var(--red-soft); }
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: scale(.97); }
+.btn.ghost { background: rgba(255,43,58,.12); color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
 
 /* Sections */
 section.block { padding-block: 56px 8px; }
-.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
+.eyebrow { font: 12px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--red); margin: 0 0 8px; }
+.eyebrow::before { content: "// "; color: var(--cyan); }
 section.block h2 {
   font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 44px);
-  letter-spacing: -.02em; line-height: 1.08; margin: 0; text-wrap: balance;
+  letter-spacing: -.02em; line-height: 1.08; margin: 0; text-wrap: balance; text-shadow: 0 0 24px #000;
 }
-section.block .intro { color: var(--muted); margin: 10px 0 24px; max-width: 52ch; font-size: 17px; }
+section.block .intro { color: #b9b7c0; margin: 10px 0 24px; max-width: 52ch; font-size: 17px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; perspective: 1200px; }
+.panel {
+  background: linear-gradient(160deg, var(--glass-2), var(--glass) 60%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--line); border-radius: 6px; position: relative;
+}
+/* HUD corner brackets */
+.panel::after {
+  content: ""; position: absolute; inset: -1px; pointer-events: none; border-radius: 6px;
+  background:
+    linear-gradient(var(--red), var(--red)) top left / 14px 2px,
+    linear-gradient(var(--red), var(--red)) top left / 2px 14px,
+    linear-gradient(var(--red), var(--red)) bottom right / 14px 2px,
+    linear-gradient(var(--red), var(--red)) bottom right / 2px 14px;
+  background-repeat: no-repeat; opacity: .8;
+}
 .card {
-  background: linear-gradient(160deg, var(--surface-2), var(--surface) 60%);
-  border: 1px solid var(--line); border-radius: 22px; padding: 22px;
-  display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
   transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s;
-  position: relative; overflow: hidden;
+  overflow: hidden;
 }
 .card::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgba(255,43,58,.16), transparent 60%);
+  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgba(255,43,58,.18), transparent 60%);
 }
 .card:hover::before, .card.active::before { opacity: 1; }
-.card.active { border-color: rgba(255,43,58,.55); box-shadow: 0 20px 60px -30px rgba(255,43,58,.6); }
-.card .icon { width: 44px; height: 44px; color: var(--red); }
+.card.active { border-color: var(--line-strong); box-shadow: 0 0 0 1px rgba(255,43,58,.25), 0 20px 60px -24px rgba(255,43,58,.7); }
+.card .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card .icon { width: 44px; height: 44px; color: var(--red); filter: drop-shadow(0 0 8px rgba(255,43,58,.6)); }
+.card .code { font: 11px var(--font-mono); color: var(--muted); letter-spacing: .12em; }
 .card .name { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-.card .price { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.card .price small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.card .price { font-family: var(--font-hud); font-size: 26px; font-weight: 700; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.card .price small { font: 500 14px var(--font-body); color: var(--muted); letter-spacing: 0; }
 .card .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: auto; }
-.card .line { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
+.card .line { font: 15px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
 .card.active .line { color: var(--fg); }
-.badge { align-self: flex-start; font-size: 12px; font-weight: 600; color: var(--red); background: var(--red-soft); padding: 3px 10px; border-radius: 999px; }
+.badge { align-self: flex-start; font: 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); background: rgba(25,230,255,.1); border: 1px solid rgba(25,230,255,.35); padding: 3px 8px; }
 
-.stepper { display: inline-flex; align-items: center; background: #000; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.stepper { display: inline-flex; align-items: center; background: rgba(0,0,0,.7); border: 1px solid var(--line); border-radius: 4px; padding: 3px; }
 .stepper button {
-  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
-  background: var(--surface-2); color: var(--fg); font-size: 20px; line-height: 1; font-weight: 500;
+  width: 36px; height: 36px; border-radius: 3px; border: 0; cursor: pointer;
+  background: rgba(255,43,58,.12); color: var(--fg); font-size: 20px; line-height: 1; font-weight: 500;
   transition: background .2s, transform .15s;
 }
 .stepper button:hover:not(:disabled) { background: var(--red); }
 .stepper button:active:not(:disabled) { transform: scale(.9); }
-.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper button:disabled { opacity: .3; cursor: default; }
 .stepper input {
   width: 52px; height: 36px; border: 0; background: transparent; color: var(--fg); text-align: center;
-  font: 600 17px var(--font-body); font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+  font: 17px var(--font-mono); font-variant-numeric: tabular-nums; -moz-appearance: textfield;
 }
 .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.stepper .unit { font-size: 13px; color: var(--muted); padding-right: 6px; }
+.stepper .unit { font: 13px var(--font-mono); color: var(--muted); padding-right: 6px; }
 
-.tip {
-  margin-top: 16px; padding: 14px 18px; border-radius: 16px; font-size: 15px;
-  background: var(--red-soft); color: var(--tip-fg); border: 1px solid rgba(255,43,58,.35);
-}
+.tip { margin-top: 16px; padding: 14px 18px; font-size: 15px; color: var(--tip-fg); border-color: rgba(255,43,58,.45); }
 .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
 .field { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
-.field label { font-size: 15px; color: var(--muted); }
+.field label { font: 12px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .field input {
-  height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line);
-  background: var(--surface); color: var(--fg); font: 17px var(--font-body);
+  height: 50px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--line);
+  background: rgba(0,0,0,.65); color: var(--fg); font: 17px var(--font-body);
 }
-.field input::placeholder { color: #5d5d63; }
+.field input::placeholder { color: #5d5b63; }
 
 /* Summary */
 .summary {
-  margin-top: 8px; border-radius: 28px; padding: clamp(22px, 4vw, 40px);
-  background: radial-gradient(120% 80% at 100% 0%, rgba(255,43,58,.22), transparent 55%), var(--surface);
-  border: 1px solid var(--line);
+  margin-top: 8px; padding: clamp(22px, 4vw, 40px);
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px;
+  background: radial-gradient(120% 80% at 100% 0%, rgba(255,43,58,.25), transparent 55%), var(--glass);
 }
 @media (max-width: 760px) { .summary { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 .summary .totalbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.summary .label { color: var(--muted); font-size: 15px; }
+.summary .label { font: 12px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .summary .total {
-  font-family: var(--font-display); font-weight: 800; letter-spacing: -.035em; line-height: 1;
-  font-size: clamp(48px, 10vw, 84px); font-variant-numeric: tabular-nums; white-space: nowrap;
-  background: linear-gradient(180deg, #ffffff 30%, #ffb3b9); -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-family: var(--font-hud); font-weight: 800; letter-spacing: .01em; line-height: 1;
+  font-size: clamp(40px, 9vw, 72px); font-variant-numeric: tabular-nums; white-space: nowrap;
+  color: #fff; text-shadow: 0 0 18px rgba(255,43,58,.75), 0 0 2px #fff;
 }
 .summary .vat { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
 .summary .subs { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 14px; }
 .summary .subs div { display: flex; flex-direction: column; }
-.summary .subs b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.summary .subs b { font: 700 18px var(--font-hud); font-variant-numeric: tabular-nums; }
 .summary .subs span { color: var(--muted); font-size: 13px; }
 .lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; }
-.lines li { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.lines li { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
 .lines li:last-child { border-bottom: 0; }
-.lines li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.lines li span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lines li.empty { color: var(--muted); }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-.status { color: var(--red); font-size: 14px; min-height: 1.3em; margin: 10px 0 0; }
+.status { color: var(--cyan); font: 14px var(--font-mono); min-height: 1.3em; margin: 10px 0 0; }
 textarea.fallback {
-  width: 100%; min-height: 150px; margin-top: 10px; padding: 12px; border-radius: 12px;
-  border: 1px solid var(--line); background: #000; color: var(--fg); font: 13px ui-monospace, Menlo, monospace;
+  width: 100%; min-height: 150px; margin-top: 10px; padding: 12px; border-radius: 4px;
+  border: 1px solid var(--line); background: #000; color: var(--fg); font: 13px var(--font-mono);
 }
-.example-flag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--tip-fg); background: var(--red-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+.example-flag { align-self: flex-start; font: 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tip-fg); background: var(--red-soft); padding: 4px 10px; margin-bottom: 10px; }
+
+/* Contacts */
+.contacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.contact {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px; min-width: 0;
+  color: var(--fg); text-decoration: none; transition: border-color .25s, transform .2s;
+}
+.contact:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.contact svg { width: 30px; height: 30px; flex: none; color: var(--red); filter: drop-shadow(0 0 6px rgba(255,43,58,.6)); }
+.contact .txt { display: flex; flex-direction: column; min-width: 0; }
+.contact .k { font: 11px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.contact .v { font-weight: 600; overflow-wrap: anywhere; }
 
 footer { padding-block: 48px 120px; color: var(--muted); font-size: 13px; text-align: center; }
-footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22px; display: block; margin-bottom: 4px; }
+footer .mark { font-family: var(--font-script); color: var(--fg); font-size: 22px; display: block; margin-bottom: 4px; }
 
 /* Sticky total bar on phones */
 .bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-top: 10px;
-  background: rgba(18,18,20,.82);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-top: 1px solid rgba(255,255,255,.08);
+  background: rgba(8,4,8,.82);
+  -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
+  border-top: 1px solid var(--line);
   display: none;
 }
 .bar .container { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bar .t { display: flex; flex-direction: column; line-height: 1.15; }
-.bar .t span { font-size: 12px; color: var(--muted); }
-.bar .t b { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.bar .pill { height: 40px; padding: 0 18px; font-size: 15px; }
+.bar .t span { font: 11px var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.bar .t b { font: 700 20px var(--font-hud); font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,43,58,.7); }
+.bar .btn { height: 40px; padding: 0 18px; }
 @media (max-width: 760px) { .bar { display: block; } }
 
 /* Load-in (time-based, ends fully visible) */
@@ -231,9 +279,9 @@ footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22
 }
 </style>
 
-<!-- RG logo, redrawn as vector from the supplied artwork. -->
 </head>
 <body>
+<!-- RG logo, redrawn as vector from the supplied artwork. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="rg" viewBox="480 225 600 585">
@@ -243,20 +291,23 @@ footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22
   </defs>
 </svg>
 
+<canvas id="city" aria-hidden="true"></canvas>
+
 <nav class="top gutter" aria-label="Hlavní">
   <div class="container">
     <a class="navbrand" href="#top" aria-label="RG Studio"><svg aria-hidden="true"><use href="#rg"></use></svg><span>Studio</span></a>
-    <div class="navlinks"><a href="#natoceni">Natáčení</a><a href="#strih">Střih</a><a href="#souhrn">Cena</a></div>
+    <div class="navlinks"><a class="opt" href="#natoceni">Natáčení</a><a class="opt" href="#strih">Střih</a><a href="#souhrn">Cena</a><a href="#kontakt" id="nav-contact" hidden>Kontakt</a></div>
   </div>
 </nav>
 
 <header class="hero gutter" id="top">
+  <div class="hud-line rise"><i></i>RG Studio · drone &amp; film</div>
   <div class="stage rise" id="stage" aria-label="Logo RG Studio" role="img">
     <div class="logo3d" id="logo3d"></div>
   </div>
   <h1 class="rise d1">Cena tvého videa. <em>Hned.</em></h1>
   <p class="sub rise d2">Vyber natáčení a střih. Kalkulačka spočítá cenu přesně podle ceníku RG Studio.</p>
-  <div class="cta rise d3"><a class="pill" href="#natoceni">Spočítat cenu</a><a class="pill ghost" href="#souhrn">Zobrazit souhrn</a></div>
+  <div class="cta rise d3"><a class="btn" href="#natoceni">Spočítat cenu</a><a class="btn ghost" href="#souhrn">Zobrazit souhrn</a></div>
 </header>
 
 <main class="gutter">
@@ -266,7 +317,7 @@ footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22
       <h2 id="h-shoot">Ze vzduchu, ze země, nebo obojí.</h2>
       <p class="intro">Hodiny zadáváš po půlhodinách. Sazby můžeš na jedné zakázce kombinovat.</p>
       <div class="cards" id="shoot-cards"></div>
-      <div class="tip" id="combo-tip" hidden></div>
+      <div class="tip panel" id="combo-tip" hidden></div>
     </section>
 
     <section class="block" id="strih" aria-labelledby="h-edit">
@@ -285,7 +336,7 @@ footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22
         <label for="job">Zakázka nebo klient (nepovinné)</label>
         <input id="job" type="text" placeholder="např. Reklama pro penzion Lipno" autocomplete="off">
       </div>
-      <div class="summary" aria-live="polite">
+      <div class="summary panel" aria-live="polite">
         <div class="totalbox">
           <span class="example-flag" id="example-flag">Ukázková zakázka – uprav podle sebe</span>
           <span class="label">Celkem</span>
@@ -296,8 +347,8 @@ footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22
             <div><b id="sub-edit">0 Kč</b><span>Střih</span></div>
           </div>
           <div class="actions">
-            <button class="pill" id="copy" type="button">Kopírovat souhrn</button>
-            <button class="pill ghost" id="reset" type="button">Vynulovat</button>
+            <button class="btn" id="copy" type="button">Kopírovat souhrn</button>
+            <button class="btn ghost" id="reset" type="button">Vynulovat</button>
           </div>
           <p class="status" id="status"></p>
           <textarea class="fallback" id="fallback" readonly hidden aria-label="Text souhrnu ke zkopírování"></textarea>
@@ -305,15 +356,22 @@ footer .mark { font-family: var(--font-script); color: var(--red); font-size: 22
         <ul class="lines" id="lines"></ul>
       </div>
     </section>
+
+    <section class="block" id="kontakt" aria-labelledby="h-contact" hidden>
+      <p class="eyebrow">Kontakt</p>
+      <h2 id="h-contact">Domluvme natáčení.</h2>
+      <p class="intro">Zavolej, napiš na WhatsApp nebo se podívej na moje práce na Instagramu.</p>
+      <div class="contacts" id="contacts"></div>
+    </section>
   </div>
 </main>
 
 <footer class="gutter"><span class="mark">RG Studio</span>Natáčení dronem a kamerou · střih videa</footer>
 
-<div class="bar gutter" aria-hidden="false">
+<div class="bar gutter">
   <div class="container">
     <div class="t"><span>Celkem</span><b id="bar-total">0 Kč</b></div>
-    <a class="pill" href="#souhrn">Souhrn</a>
+    <a class="btn" href="#souhrn">Souhrn</a>
   </div>
 </div>
 
@@ -330,6 +388,17 @@ const PRICE_LIST = {
     { id: "long",  name: "Střih videa nad 60 s",       rate: 3500, unit: "ks", icon: "long" },
   ],
 };
+
+// Kontakty. null = zatím nepotvrzeno, položka se nezobrazí.
+const CONTACTS = {
+  phone: null,              // číslo bez předvolby, 9 číslic, např. "700123456"
+  phonePrefix: "420",
+  instagram: [
+    { handle: null, label: "Instagram" },
+    { handle: null, label: "RG Studio Movie" },
+  ],
+};
+
 const HOUR_STEP = 0.5;
 const MAX_QTY = 999;
 const EXAMPLE = { drone: 0, camera: 0, both: 2, short: 1, long: 1 };
@@ -369,6 +438,9 @@ const ICONS = {
   both: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="6" width="10" height="6" rx="2"/><path d="M17 8h-9M27 8h9M5 8h3M36 8h3"/><rect x="6" y="24" width="24" height="16" rx="3"/><path d="m30 29 10-5v16l-10-5z"/></svg>',
   short: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="13" y="5" width="22" height="38" rx="5"/><path d="m21 18 9 6-9 6z" fill="currentColor"/></svg>',
   long: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="40" height="26" rx="5"/><path d="m21 18 9 6-9 6z" fill="currentColor"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
 };
 
 const state = { ...EXAMPLE };
@@ -376,14 +448,15 @@ let isExample = true;
 
 function buildCards(group, containerId, step) {
   const box = document.getElementById(containerId);
-  for (const item of PRICE_LIST[group]) {
+  PRICE_LIST[group].forEach((item, idx) => {
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card panel";
     card.id = "card-" + item.id;
     const per = item.unit === "h" ? "/ hod" : "/ video";
+    const code = (group === "shoot" ? "NAT-" : "STR-") + String(idx + 1).padStart(2, "0");
     card.innerHTML = `
+      <div class="top"><div class="icon">${ICONS[item.icon]}</div><span class="code">${code}</span></div>
       ${item.badge ? `<span class="badge">${item.badge}</span>` : ""}
-      <div class="icon">${ICONS[item.icon]}</div>
       <div class="name">${item.name}</div>
       <div class="price">${fmt(item.rate)} <small>${per}</small></div>
       <div class="foot">
@@ -403,7 +476,7 @@ function buildCards(group, containerId, step) {
     input.addEventListener("focus", () => input.select());
     addTilt(card);
     box.appendChild(card);
-  }
+  });
 }
 
 // Subtle 3D tilt that follows a mouse pointer; touch only moves the glow.
@@ -419,6 +492,34 @@ function addTilt(el) {
     }
   });
   el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+}
+
+function buildContacts() {
+  const items = [];
+  const digits = CONTACTS.phone ? String(CONTACTS.phone).replace(/\D/g, "") : "";
+  if (digits.length === 9) {
+    const pretty = `+${CONTACTS.phonePrefix} ${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
+    items.push({ icon: "phone", k: "Telefon", v: pretty, href: `tel:+${CONTACTS.phonePrefix}${digits}` });
+    items.push({ icon: "whatsapp", k: "WhatsApp", v: pretty, href: `https://wa.me/${CONTACTS.phonePrefix}${digits}` });
+  }
+  for (const ig of CONTACTS.instagram) {
+    const h = ig.handle ? String(ig.handle).replace(/^@/, "").trim() : "";
+    if (/^[A-Za-z0-9._]{1,30}$/.test(h)) items.push({ icon: "instagram", k: ig.label, v: "@" + h, href: `https://www.instagram.com/${h}/` });
+  }
+  if (!items.length) return;
+  const box = document.getElementById("contacts");
+  for (const it of items) {
+    const a = document.createElement("a");
+    a.className = "contact panel";
+    a.href = it.href;
+    if (it.href.startsWith("https://")) { a.target = "_blank"; a.rel = "noopener"; }
+    a.innerHTML = `${ICONS[it.icon]}<span class="txt"><span class="k"></span><span class="v"></span></span>`;
+    a.querySelector(".k").textContent = it.k;
+    a.querySelector(".v").textContent = it.v;
+    box.appendChild(a);
+  }
+  document.getElementById("kontakt").hidden = false;
+  document.getElementById("nav-contact").hidden = false;
 }
 
 function set(id, value) {
@@ -508,7 +609,7 @@ function render(changed) {
   document.getElementById("fallback").hidden = true;
 }
 
-// 3D logo: white face over stacked red layers that form the extrusion.
+// 3D logo: white face over stacked red layers that form the extrusion, with an occasional RGB glitch.
 function buildLogo() {
   const host = document.getElementById("logo3d");
   const DEPTH = 16;
@@ -518,13 +619,21 @@ function buildLogo() {
     const c = `rgb(${Math.round(200 - 150 * k)}, ${Math.round(10 - 8 * k)}, ${Math.round(24 - 18 * k)})`;
     html += `<div class="layer" style="transform:translateZ(${-i * 1.6}px);color:${c}"><svg aria-hidden="true"><use href="#rg"></use></svg></div>`;
   }
-  html += `<div class="layer front"><svg viewBox="0 0 600 585" aria-hidden="true"><use href="#rg"></use><text class="studio" x="428" y="237" font-size="78" transform="rotate(-6 428 237)">Studio</text></svg></div>`;
+  html += `<div class="layer front" id="logo-front"><svg viewBox="0 0 600 585" aria-hidden="true"><use href="#rg"></use><text class="studio" x="428" y="237" font-size="78" transform="rotate(-6 428 237)">Studio</text></svg></div>`;
   host.innerHTML = html;
 
   const stage = document.getElementById("stage");
-  let rx = -8, ry = 0, tx = -8, ty = 0, dragging = false, lastX = 0, lastY = 0, idle = true, t0 = performance.now();
-  const apply = () => { host.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; };
   if (reduceMotion) { host.style.transform = "rotateX(-6deg) rotateY(-14deg)"; return; }
+
+  const front = document.getElementById("logo-front");
+  const glitch = () => {
+    front.classList.add("glitch");
+    setTimeout(() => front.classList.remove("glitch"), 90 + Math.random() * 120);
+    setTimeout(glitch, 2500 + Math.random() * 4000);
+  };
+  setTimeout(glitch, 2000);
+
+  let rx = -8, ry = 0, tx = -8, ty = 0, dragging = false, lastX = 0, lastY = 0, idle = true, t0 = performance.now();
   stage.addEventListener("pointerdown", (e) => { dragging = true; idle = false; lastX = e.clientX; lastY = e.clientY; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; });
   stage.addEventListener("pointermove", (e) => {
     if (dragging) {
@@ -549,15 +658,147 @@ function buildLogo() {
       tx = -8 + Math.sin(t * 0.9) * 5;
     }
     rx += (tx - rx) * 0.08; ry += (ty - ry) * 0.08;
-    apply();
+    host.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
 
+// Cyberpunk night city: skyline with flickering windows, neon grid floor, data rain.
+function startCity() {
+  const cv = document.getElementById("city");
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, DPR = 1, far = [], near = [], drops = [];
+  const GLYPHS = "01ラリアRG7ΣΔ#%$<>/\\=+";
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function skyline(count, minH, maxH, seedW) {
+    const out = [];
+    let x = -20;
+    while (x < W + 40) {
+      const w = rnd(seedW * 0.6, seedW * 1.5);
+      const h = rnd(minH, maxH);
+      const win = [];
+      for (let wy = 8; wy < h - 6; wy += 9) {
+        for (let wx = 5; wx < w - 5; wx += 8) {
+          if (Math.random() < 0.18) win.push({ x: wx, y: wy, c: Math.random() < 0.8 ? 0 : 1, f: Math.random() });
+        }
+      }
+      out.push({ x, w, h, win, antenna: Math.random() < 0.25 });
+      x += w + rnd(0, 6);
+    }
+    return out;
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const hz = H * 0.62;
+    far = skyline(0, hz * 0.18, hz * 0.45, 46);
+    near = skyline(0, hz * 0.12, hz * 0.32, 64);
+    drops = [];
+    for (let x = 10; x < W; x += 26) drops.push({ x, y: rnd(-H, 0), v: rnd(40, 120), len: Math.floor(rnd(6, 16)) });
+  }
+
+  function drawCity(list, hz, base, edge, t) {
+    for (const b of list) {
+      const top = hz - b.h;
+      ctx.fillStyle = base;
+      ctx.fillRect(b.x, top, b.w, b.h);
+      ctx.fillStyle = edge;
+      ctx.fillRect(b.x, top, b.w, 1);
+      if (b.antenna) { ctx.fillRect(b.x + b.w / 2, top - 14, 1, 14); }
+      for (const w of b.win) {
+        const on = Math.sin(t * (0.6 + w.f * 2) + w.f * 50) > -0.7;
+        if (!on) continue;
+        ctx.fillStyle = w.c ? "rgba(25,230,255,.55)" : "rgba(255,60,75,.7)";
+        ctx.fillRect(b.x + w.x, top + w.y, 3, 4);
+      }
+    }
+  }
+
+  function frame(ms) {
+    const t = ms / 1000;
+    const hz = H * 0.62, cx = W / 2;
+
+    const sky = ctx.createLinearGradient(0, 0, 0, hz);
+    sky.addColorStop(0, "#000000");
+    sky.addColorStop(0.6, "#0b0207");
+    sky.addColorStop(1, "#2a0410");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, hz);
+
+    // data rain in the sky
+    ctx.font = "13px 'Share Tech Mono', monospace";
+    for (const d of drops) {
+      d.y += d.v * 0.016;
+      if (d.y - d.len * 14 > hz) { d.y = rnd(-200, 0); d.v = rnd(40, 120); }
+      for (let i = 0; i < d.len; i++) {
+        const y = d.y - i * 14;
+        if (y < 0 || y > hz) continue;
+        const a = (1 - i / d.len) * (i === 0 ? 0.55 : 0.18);
+        ctx.fillStyle = i === 0 ? `rgba(255,190,195,${a})` : `rgba(255,43,58,${a})`;
+        ctx.fillText(GLYPHS[(Math.floor(t * 8) + i + d.x) % GLYPHS.length], d.x, y);
+      }
+    }
+
+    // horizon glow
+    const glow = ctx.createRadialGradient(cx, hz, 0, cx, hz, W * 0.7);
+    glow.addColorStop(0, "rgba(255,43,58,.45)");
+    glow.addColorStop(0.4, "rgba(255,43,58,.10)");
+    glow.addColorStop(1, "rgba(255,43,58,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    drawCity(far, hz, "#12050a", "rgba(255,43,58,.35)", t);
+    drawCity(near, hz, "#060205", "rgba(255,43,58,.6)", t + 3);
+
+    // floor
+    const floor = ctx.createLinearGradient(0, hz, 0, H);
+    floor.addColorStop(0, "#14030a");
+    floor.addColorStop(1, "#000000");
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, hz, W, H - hz);
+
+    // neon grid
+    ctx.lineWidth = 1;
+    const cols = 22;
+    for (let i = -cols; i <= cols; i++) {
+      const xb = cx + i * (W / cols) * 1.6;
+      ctx.strokeStyle = "rgba(255,43,58,.35)";
+      ctx.beginPath(); ctx.moveTo(cx + i * 6, hz); ctx.lineTo(xb, H); ctx.stroke();
+    }
+    const rows = 18, speed = 0.35;
+    for (let k = 0; k < rows; k++) {
+      const p = ((k + t * speed) % rows) / rows;
+      const y = hz + (H - hz) * p * p;
+      const a = 0.1 + p * 0.6;
+      ctx.strokeStyle = `rgba(255,43,58,${a})`;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(255,90,100,.9)";
+    ctx.fillRect(0, hz, W, 1.5);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  if (reduceMotion) { frame(0); window.addEventListener("resize", () => frame(0)); return; }
+  let running = true;
+  document.addEventListener("visibilitychange", () => {
+    running = !document.hidden;
+    if (running) requestAnimationFrame(loop);
+  });
+  function loop(ms) { if (!running) return; frame(ms); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+}
+
+startCity();
 buildLogo();
 buildCards("shoot", "shoot-cards", HOUR_STEP);
 buildCards("edit", "edit-cards", 1);
+buildContacts();
 document.getElementById("job").addEventListener("input", () => { isExample = false; document.getElementById("example-flag").hidden = true; });
 
 document.getElementById("reset").addEventListener("click", () => {
