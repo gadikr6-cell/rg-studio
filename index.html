@@ -722,7 +722,7 @@ function buildLogo() {
 }
 
 // Home-screen app: pick up a newer published version on open (version.json sits beside index.html).
-const APP_VERSION = "7";
+const APP_VERSION = "8";
 document.getElementById("app-version").textContent = "verze " + APP_VERSION;
 (async () => {
   try {
@@ -732,8 +732,8 @@ document.getElementById("app-version").textContent = "verze " + APP_VERSION;
     if (!latest || latest === APP_VERSION) return;
     const key = "rg-update-" + latest;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
-    await Promise.all([fetch("./", { cache: "reload" }), fetch("index.html", { cache: "reload" })]);
-    location.reload();
+    await Promise.all([fetch("./", { cache: "reload" }), fetch("index.html", { cache: "reload" }), fetch("hero.webp", { cache: "reload" }), fetch("room.webp", { cache: "reload" })]);
+    location.replace(location.pathname + "?v=" + encodeURIComponent(latest));
   } catch (e) {}
 })();
 
