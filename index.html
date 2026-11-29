@@ -366,7 +366,7 @@ footer .mark { font-family: var(--font-script); color: var(--fg); font-size: 22p
   </div>
 </main>
 
-<footer class="gutter"><span class="mark">RG Studio</span>Natáčení dronem a kamerou · střih videa</footer>
+<footer class="gutter"><span class="mark">RG Studio</span>Natáčení dronem a kamerou · střih videa<br><span id="app-version"></span></footer>
 
 <div class="bar gutter">
   <div class="container">
@@ -793,6 +793,22 @@ function startCity() {
   function loop(ms) { if (!running) return; frame(ms); requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
 }
+
+// Home-screen app: pick up a newer published version on open (version.json sits beside index.html).
+const APP_VERSION = "4";
+document.getElementById("app-version").textContent = "verze " + APP_VERSION;
+(async () => {
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const latest = String((await r.json()).version || "");
+    if (!latest || latest === APP_VERSION) return;
+    const key = "rg-update-" + latest;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
+    await Promise.all([fetch("./", { cache: "reload" }), fetch("index.html", { cache: "reload" })]);
+    location.reload();
+  } catch (e) {}
+})();
 
 startCity();
 buildLogo();
